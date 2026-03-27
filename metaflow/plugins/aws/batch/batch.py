@@ -105,7 +105,10 @@ class Batch(object):
         # Note that if step_expr OOMs, this tail expression is never executed.
         # We lose the last logs in this scenario (although they are visible
         # still through AWS CloudWatch console).
-        cmd_str += "c=$?; %s; exit $c" % BASH_SAVE_LOGS
+        #
+        # sync ensures file buffers are flushed to disk before exit,
+        # preventing log loss especially important for AWS Batch.
+        cmd_str += "c=$?; %s; sync; exit $c" % BASH_SAVE_LOGS
         command = shlex.split('bash -c "%s"' % cmd_str)
 
         if not offload_command_to_s3:
